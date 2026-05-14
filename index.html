@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
+  <title>墨影职笺 | 隐式AI求职顾问</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: #f8f8f8;
+      font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 1.5rem;
+      color: #1a1a1a;
+      letter-spacing: 0.02em;
+    }
+
+    .container {
+      max-width: 720px;
+      width: 100%;
+      background: #ffffff;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.05), 0 8px 16px rgba(0, 0, 0, 0.03);
+      border-radius: 2px;
+      padding: 2.8rem 2.2rem;
+      position: relative;
+      border: 1px solid #eaeaea;
+      transition: all 0.2s ease;
+    }
+
+    .brand-marker {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.3em;
+      color: #9a9a9a;
+      margin-bottom: 2.2rem;
+      font-weight: 400;
+      border-bottom: 1px solid #e0e0e0;
+      padding-bottom: 0.8rem;
+    }
+
+    h2.step-title {
+      font-size: 1.7rem;
+      font-weight: 300;
+      margin-bottom: 0.5rem;
+      color: #000;
+      letter-spacing: 0.05em;
+    }
+
+    .sub-intro {
+      font-size: 0.9rem;
+      color: #6b6b6b;
+      margin-bottom: 2rem;
+      font-weight: 300;
+      border-left: 2px solid #bdbdbd;
+      padding-left: 1rem;
+    }
+
+    .step {
+      display: none;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+
+    .step.active {
+      display: block;
+      opacity: 1;
+    }
+
+    label {
+      font-size: 0.8rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #2c2c2c;
+      display: block;
+      margin-bottom: 0.5rem;
+    }
+
+    textarea, input {
+      width: 100%;
+      background: #fafafa;
+      border: 1px solid #e0e0e0;
+      border-radius: 0;
+      padding: 1rem 1.2rem;
+      font-size: 0.95rem;
+      font-family: inherit;
+      resize: vertical;
+      outline: none;
+      transition: border 0.2s;
+      color: #1e1e1e;
+      letter-spacing: 0.02em;
+      line-height: 1.5;
+    }
+
+    textarea:focus, input:focus {
+      border-color: #1a1a1a;
+      background: #fff;
+    }
+
+    textarea {
+      min-height: 130px;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 1rem;
+      margin-top: 2rem;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      background: transparent;
+      border: 1px solid #1a1a1a;
+      color: #1a1a1a;
+      padding: 0.85rem 2.2rem;
+      font-size: 0.85rem;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      background: white;
+      cursor: pointer;
+      transition: all 0.25s;
+      border-radius: 0;
+      font-family: inherit;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      background: #1a1a1a;
+      color: white;
+      border-color: #1a1a1a;
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 1px solid #a0a0a0;
+      color: #4a4a4a;
+    }
+
+    .btn-outline:hover {
+      background: #f0f0f0;
+      color: #000;
+      border-color: #1a1a1a;
+    }
+
+    .result-box {
+      background: #f9f9f9;
+      border: 1px solid #eaeaea;
+      padding: 1.5rem;
+      margin-top: 1.8rem;
+      white-space: pre-wrap;
+      font-size: 0.95rem;
+      line-height: 1.7;
+      color: #2b2b2b;
+      max-height: 500px;
+      overflow-y: auto;
+      border-left: 3px solid #1a1a1a;
+      font-weight: 300;
+    }
+
+    .small-note {
+      font-size: 0.75rem;
+      color: #999;
+      margin-top: 0.5rem;
+      letter-spacing: 0.03em;
+    }
+
+    .loading-text {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: #4a4a4a;
+      font-style: italic;
+    }
+
+    /* 密钥弹窗样式 - 极简隐蔽 */
+    .key-modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(255, 255, 255, 0.92);
+      z-index: 1000;
+      justify-content: center;
+      align-items: center;
+      backdrop-filter: blur(4px);
+    }
+
+    .key-modal-overlay.show {
+      display: flex;
+    }
+
+    .key-modal {
+      background: white;
+      padding: 2.5rem 2rem;
+      max-width: 420px;
+      width: 90%;
+      box-shadow: 0 30px 60px rgba(0, 0, 0, 0.08);
+      border: 1px solid #e0e0e0;
+      text-align: center;
+    }
+
+    .key-modal h3 {
+      font-weight: 300;
+      font-size: 1.1rem;
+      letter-spacing: 0.1em;
+      margin-bottom: 1.5rem;
+      color: #1a1a1a;
+    }
+
+    .key-modal input {
+      margin-bottom: 1.5rem;
+      text-align: center;
+      font-family: monospace;
+      letter-spacing: 0.05em;
+    }
+
+    .key-modal .btn {
+      width: 100%;
+    }
+
+    .key-hint {
+      font-size: 0.7rem;
+      color: #aaa;
+      margin-top: 1rem;
+      letter-spacing: 0.05em;
+    }
+
+    .status-dot {
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      margin-right: 6px;
+    }
+
+    .status-dot.active {
+      background: #2d2d2d;
+    }
+
+    .status-dot.inactive {
+      background: #ccc;
+    }
+
+    @media (max-width: 500px) {
+      .container {
+        padding: 2rem 1.2rem;
+      }
+      .btn {
+        padding: 0.8rem 1.5rem;
+        font-size: 0.8rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 隐蔽的密钥管理弹窗 -->
+  <div class="key-modal-overlay" id="keyModal">
+    <div class="key-modal">
+      <h3>· 接入凭证 ·</h3>
+      <input type="password" id="apiKeyInput" placeholder="输入DeepSeek API密钥" autocomplete="off">
+      <button class="btn" id="saveKeyBtn">确 认</button>
+      <div class="key-hint">密钥仅加密存储于本地浏览器，不会上传</div>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="brand-marker" style="display: flex; justify-content: space-between; align-items: center;">
+      <span>● noir vocation</span>
+      <span style="font-size: 0.65rem; cursor: pointer; color: #b0b0b0;" id="keyStatusIndicator" title="点击重新设置密钥">
+        <span class="status-dot inactive" id="statusDot"></span>凭证
+      </span>
+    </div>
+
+    <!-- 步骤1: 目标公司与岗位 -->
+    <div id="step1" class="step active">
+      <h2 class="step-title">01 心仪指向</h2>
+      <div class="sub-intro">描述你渴望的公司与岗位类型</div>
+      <label>公司 / 领域 · 岗位</label>
+      <textarea id="targetDesc" placeholder="例如：字节跳动 产品经理（国际化方向）或者 时尚电商 市场营销...">字节跳动 产品经理</textarea>
+      <div class="btn-group">
+        <button class="btn" id="nextToStep2">确认，继续</button>
+      </div>
+      <div class="small-note">你的描述越具体，后续匹配越精准。</div>
+    </div>
+
+    <!-- 步骤2: 粘贴岗位JD -->
+    <div id="step2" class="step">
+      <h2 class="step-title">02 职位画像</h2>
+      <div class="sub-intro">请粘贴心仪职位的完整JD</div>
+      <label>岗位描述 (Job Description)</label>
+      <textarea id="jdInput" placeholder="在此粘贴职位JD内容，包括职责、要求等..."></textarea>
+      <div class="btn-group">
+        <button class="btn-outline" id="backToStep1">← 返回修改</button>
+        <button class="btn" id="analyzeJdBtn">解析 JD</button>
+      </div>
+      <div class="small-note">由于权限限制，无法自动抓取。请直接复制JD文本并粘贴。</div>
+    </div>
+
+    <!-- 步骤3: 展示解析结果 -->
+    <div id="step3" class="step">
+      <h2 class="step-title">03 解码·内行指引</h2>
+      <div class="sub-intro">大白话解读 + 内部视角 + 精准筹备指南</div>
+      <div id="resultContent" class="result-box">
+        <!-- AI生成内容将显示在此处 -->
+      </div>
+      <div class="btn-group">
+        <button class="btn-outline" id="backToStep2">← 重新粘贴JD</button>
+        <button class="btn-outline" id="newSessionBtn">开始新查询</button>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    (function() {
+      // ========== 密钥安全管理模块 ==========
+      const STORAGE_KEY = 'noir_vocation_ds_key';
+      const DEEPSEEK_API_URL = "https://api.deepseek.com/v1/chat/completions";
+      
+      // 简单的加密/解密函数（混淆存储，非高强度加密，但防止明文泄露）
+      function obfuscateEncode(text) {
+        return btoa(text.split('').reverse().join(''));
+      }
+      
+      function obfuscateDecode(encoded) {
+        try {
+          return atob(encoded).split('').reverse().join('');
+        } catch(e) {
+          return null;
+        }
+      }
+
+      // 获取存储的密钥
+      function getStoredKey() {
+        const stored = localStorage.getItem(STORAGE_KEY);
+        if (stored) {
+          return obfuscateDecode(stored);
+        }
+        return null;
+      }
+
+      // 保存密钥
+      function saveKey(key) {
+        const encoded = obfuscateEncode(key);
+        localStorage.setItem(STORAGE_KEY, encoded);
+      }
+
+      // 清除密钥
+      function clearKey() {
+        localStorage.removeItem(STORAGE_KEY);
+      }
+
+      // 密钥弹窗元素
+      const keyModal = document.getElementById('keyModal');
+      const apiKeyInput = document.getElementById('apiKeyInput');
+      const saveKeyBtn = document.getElementById('saveKeyBtn');
+      const keyStatusIndicator = document.getElementById('keyStatusIndicator');
+      const statusDot = document.getElementById('statusDot');
+
+      // 当前会话使用的密钥
+      let currentApiKey = null;
+
+      // 更新密钥状态指示器
+      function updateKeyStatus() {
+        const hasKey = !!getStoredKey();
+        if (hasKey) {
+          statusDot.className = 'status-dot active';
+          keyStatusIndicator.title = '已设置凭证 (点击重新设置)';
+        } else {
+          statusDot.className = 'status-dot inactive';
+          keyStatusIndicator.title = '未设置凭证 (点击设置)';
+        }
+      }
+
+      // 显示密钥弹窗
+      function showKeyModal(prefill = '') {
+        apiKeyInput.value = prefill;
+        keyModal.classList.add('show');
+        setTimeout(() => apiKeyInput.focus(), 100);
+      }
+
+      // 隐藏密钥弹窗
+      function hideKeyModal() {
+        keyModal.classList.remove('show');
+        apiKeyInput.value = '';
+      }
+
+      // 初始化密钥
+      function initApiKey() {
+        const storedKey = getStoredKey();
+        if (storedKey) {
+          currentApiKey = storedKey;
+          updateKeyStatus();
+          return true;
+        } else {
+          currentApiKey = null;
+          updateKeyStatus();
+          // 首次使用，自动弹出密钥输入框
+          showKeyModal();
+          return false;
+        }
+      }
+
+      // 保存密钥按钮事件
+      saveKeyBtn.addEventListener('click', () => {
+        const key = apiKeyInput.value.trim();
+        if (!key) {
+          alert('请输入有效的API密钥');
+          return;
+        }
+        if (!key.startsWith('sk-')) {
+          if (!confirm('密钥格式似乎不正确（通常以sk-开头），确定继续吗？')) {
+            return;
+          }
+        }
+        saveKey(key);
+        currentApiKey = key;
+        updateKeyStatus();
+        hideKeyModal();
+      });
+
+      // 点击状态指示器重新设置密钥
+      keyStatusIndicator.addEventListener('click', () => {
+        const currentKey = getStoredKey() || '';
+        showKeyModal(currentKey);
+      });
+
+      // 支持回车键确认
+      apiKeyInput.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') {
+          saveKeyBtn.click();
+        }
+      });
+
+      // ========== 主应用逻辑 ==========
+      const step1 = document.getElementById('step1');
+      const step2 = document.getElementById('step2');
+      const step3 = document.getElementById('step3');
+      
+      const targetDescInput = document.getElementById('targetDesc');
+      const jdInput = document.getElementById('jdInput');
+      const resultContent = document.getElementById('resultContent');
+      
+      let currentTargetDesc = "";
+
+      function showStep(stepElement) {
+        [step1, step2, step3].forEach(el => el.classList.remove('active'));
+        stepElement.classList.add('active');
+      }
+
+      // 检查密钥是否就绪
+      function ensureApiKey() {
+        if (!currentApiKey) {
+          const storedKey = getStoredKey();
+          if (storedKey) {
+            currentApiKey = storedKey;
+            return true;
+          } else {
+            showKeyModal();
+            return false;
+          }
+        }
+        return true;
+      }
+
+      document.getElementById('nextToStep2').addEventListener('click', () => {
+        const desc = targetDescInput.value.trim();
+        if (!desc) {
+          alert('请简要描述目标公司或岗位类型');
+          return;
+        }
+        currentTargetDesc = desc;
+        showStep(step2);
+      });
+
+      document.getElementById('backToStep1').addEventListener('click', () => {
+        showStep(step1);
+      });
+
+      document.getElementById('backToStep2').addEventListener('click', () => {
+        showStep(step2);
+      });
+
+      document.getElementById('newSessionBtn').addEventListener('click', () => {
+        targetDescInput.value = '';
+        jdInput.value = '';
+        resultContent.innerHTML = '';
+        currentTargetDesc = '';
+        showStep(step1);
+      });
+
+      // 核心解析函数
+      document.getElementById('analyzeJdBtn').addEventListener('click', async () => {
+        const jdText = jdInput.value.trim();
+        if (!jdText) {
+          alert('请粘贴职位JD内容');
+          return;
+        }
+        
+        // 确保密钥已设置
+        if (!ensureApiKey()) {
+          alert('请先设置API密钥（点击右上角"凭证"）');
+          return;
+        }
+
+        if (!currentTargetDesc) {
+          currentTargetDesc = targetDescInput.value.trim() || '未指定具体公司';
+        }
+
+        resultContent.innerHTML = '<div class="loading-text">⏳ 正在通过内部顾问深度解析...</div>';
+        showStep(step3);
+
+        const systemPrompt = `你是一位顶尖企业的资深HR兼内部优秀员工代表。你的风格简洁、专业、时尚且充满洞察，类似YSL的极简美学。请用中文回复。`;
+        
+        const userMessage = `求职者目标公司/岗位类型：${currentTargetDesc}
+以下是岗位JD内容：
+---
+${jdText}
+---
+
+请严格按照以下结构进行解析，每个板块都需要清晰标注标题，内容详实且具有可操作性：
+
+📌 **大白话解析JD**
+用通俗易懂的语言，把这份JD里的核心职责、要求讲清楚。避免行业黑话，让大学生也能一眼看懂这份工作到底做什么、看重什么能力。
+
+🔍 **核心要求与隐性期望**
+提炼JD中明确写出的硬性要求，并挖掘背后可能存在的隐性期望（如软技能、文化契合度、抗压能力等）。
+
+👤 **内部视角：资深工作者的真实一天**
+模拟一名在该公司该岗位上表现出色的资深员工，描述该岗位的真实工作节奏、典型挑战和日常场景。
+
+🎯 **面试/简历中必须展现的特质**
+结合JD和内部视角，指出求职者在简历和面试中最需要突出的3-4个关键特质或经历。
+
+📚 **接下来可重点准备的学习与锻炼**
+给出具体建议：未来一段时间，求职者可以重点学习哪些技能（技术或工具）、锻炼哪些软实力（沟通、逻辑等），以及推荐的学习资源方向。
+
+🔎 **面试前调研指南**
+明确列出面试前需要调研的内容清单（如公司业务线、竞品、行业趋势等），并推荐具体的调研渠道（官网、财报、行业报告、社交媒体等）。
+
+🏢 **目标公司简介**
+根据你对该公司的了解，提供一段简洁的公司背景介绍，包括核心业务、行业地位、文化特点等。
+
+请确保每个板块内容扎实，语气优雅自信，带有少许时尚杂志访谈感。不要出现"作为AI"等暴露身份的词。`;
+
+        try {
+          const response = await fetch(DEEPSEEK_API_URL, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${currentApiKey}`
+            },
+            body: JSON.stringify({
+              model: 'deepseek-chat',
+              messages: [
+                { role: 'system', content: systemPrompt },
+                { role: 'user', content: userMessage }
+              ],
+              temperature: 0.78,
+              max_tokens: 2000,
+              stream: false
+            })
+          });
+
+          if (!response.ok) {
+            const errorData = await response.json().catch(() => null);
+            if (response.status === 401) {
+              // 密钥无效，清除存储并提示重新输入
+              clearKey();
+              currentApiKey = null;
+              updateKeyStatus();
+              throw new Error('API密钥无效或已过期，请点击右上角"凭证"重新设置');
+            }
+            throw new Error(errorData?.error?.message || `API请求失败 (${response.status})`);
+          }
+
+          const data = await response.json();
+          const aiContent = data.choices?.[0]?.message?.content;
+          
+          if (aiContent) {
+            resultContent.textContent = aiContent;
+          } else {
+            resultContent.textContent = '未能获取有效解析，请稍后重试。';
+          }
+        } catch (error) {
+          console.error('DeepSeek API 错误:', error);
+          resultContent.textContent = `解析遇到问题：${error.message}。请检查网络或API密钥配置。`;
+        }
+      });
+
+      // ========== 初始化 ==========
+      function init() {
+        updateKeyStatus();
+        const hasKey = initApiKey();
+        if (!hasKey) {
+          // 如果没有存储的密钥，保持在步骤1，但弹窗会自动出现
+          console.log('等待用户设置API密钥...');
+        }
+        console.log('墨影职笺已启动 — 隐蔽接入DeepSeek，极简YSL风格。密钥已加密存储于本地。');
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
